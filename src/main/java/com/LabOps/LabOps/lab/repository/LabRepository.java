@@ -17,4 +17,10 @@ public interface LabRepository extends JpaRepository<Lab,Long> {
     boolean existsByNameIgnoreCaseAndActiveTrue(String name);
 
     boolean existsByNameIgnoreCaseAndActiveTrueAndIdNot(@NotBlank(message = "Lab name is required") @Size(max = 150, message = "Lab name cannot exceed 150 characters") String name, Long id);
+
+    boolean existsByManagerId(Long managerId);
+
+    boolean existsByManagerIdAndIdNot(Long managerId, Long labId);
+
+    Optional<Lab> findByManagerId(Long managerId);
 }

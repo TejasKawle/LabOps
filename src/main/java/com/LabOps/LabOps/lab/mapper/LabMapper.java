@@ -1,8 +1,10 @@
 package com.LabOps.LabOps.lab.mapper;
 
+import com.LabOps.LabOps.lab.dto.LabMemberResponseDTO;
 import com.LabOps.LabOps.lab.dto.LabRequestDTO;
 import com.LabOps.LabOps.lab.dto.LabResponseDTO;
 import com.LabOps.LabOps.lab.entity.Lab;
+import com.LabOps.LabOps.lab.entity.LabMembership;
 
 public class LabMapper {
 
@@ -30,5 +32,15 @@ public class LabMapper {
 
         return dto;
 
+    }
+
+    public static LabMemberResponseDTO toMemberResponseDTO(LabMembership membership){
+
+        return new LabMemberResponseDTO(
+                membership.getUser().getId(),
+                membership.getUser().getFullName(),
+                membership.getUser().getEmail(),
+                membership.getAssignedAt()
+        );
     }
 }

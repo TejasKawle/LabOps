@@ -58,4 +58,12 @@ public class LabController {
 
         return ResponseEntity.noContent().build();
     }
+
+
+    @PutMapping("/{labId}/manager/{managerUserId}")
+    public ResponseEntity<Void> assignManager(@PathVariable Long labId, @PathVariable Long managerUserId){
+        labService.assignManager(labId, managerUserId);
+
+        return ResponseEntity.noContent().build();
+    }
 }

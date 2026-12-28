@@ -1,6 +1,7 @@
 package com.LabOps.LabOps.lab.entity;
 
 
+import com.LabOps.LabOps.user.entity.User;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -30,6 +31,10 @@ public class Lab {
     @NotNull(message = "lab capacity is required")
     @Min(value = 1, message = "capacity must be atleast 1")
     private Integer capacity; // max no of people the lab can contain
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "manager_id")
+    private User manager;
 
     private Boolean active;
 

@@ -1,12 +1,17 @@
 package com.LabOps.LabOps.lab.service;
 
 import com.LabOps.LabOps.common.exception.DuplicateLabNameException;
+import com.LabOps.LabOps.common.exception.InvalidLabManagerException;
+import com.LabOps.LabOps.common.exception.ManagerAlreadyAssignedException;
 import com.LabOps.LabOps.common.exception.ResourceNotFoundException;
 import com.LabOps.LabOps.lab.dto.LabRequestDTO;
 import com.LabOps.LabOps.lab.dto.LabResponseDTO;
 import com.LabOps.LabOps.lab.entity.Lab;
 import com.LabOps.LabOps.lab.mapper.LabMapper;
 import com.LabOps.LabOps.lab.repository.LabRepository;
+import com.LabOps.LabOps.user.entity.User;
+import com.LabOps.LabOps.user.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,9 +20,11 @@ import java.util.List;
 public class LabService {
 
     private final LabRepository labRepository;
+    private final UserRepository userRepository;
 
-    public LabService(LabRepository labRepository) {
+    public LabService(LabRepository labRepository,UserRepository userRepository) {
         this.labRepository = labRepository;
+        this.userRepository=userRepository;
     }
 
     public LabResponseDTO createLab(LabRequestDTO dto){
@@ -78,6 +85,32 @@ public class LabService {
 
         lab.setActive(false);
 
+        labRepository.save(lab);
+    }
+
+    @Transactional
+    public void assignManager(Long labId, Long managerId){
+
+        Lab lab = labRepository.findByIdAndActiveTrue(labId)
+                .orElseThrow(()-> new ResourceNotFoundException("lab not found"));
+
+        User manager = userRepository.findByIdAndActiveTrue(managerId)
+                .orElseThrow(()-> new ResourceNotFoundException(("User not found")));
+
+        if(!manager.getRole().equals("LAB_MANAGER")){
+            throw new InvalidLabManagerException("user must have LAB_MANAGER role");
+        }
+
+        if (labRepository.existsByManagerIdAndIdNot(managerId,labId)) {
+            throw new ManagerAlreadyAssignedException(
+                    "This user already manages another lab");
+        }
+
+        if (lab.getManager() != null &&
+                !lab.getManager().getId().equals(managerId)) {
+            throw new ManagerAlreadyAssignedException("This lab already has a manager");
+        }
+        lab.setManager(manager);
         labRepository.save(lab);
     }
 }
